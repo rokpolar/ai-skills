@@ -2,15 +2,26 @@
 set -eu
 umask 077
 profile=${0:A:h}
-original_home=$HOME
-kernel=$(<"$profile/kernel-path")
-[[ -d "$profile/home/.gemini" && ! -L "$profile/home/.gemini" &&
-   ! -L "$profile/home/.gemini/antigravity-cli" ]] || exit 2
+case "${0:t}" in
+  agy1)
+    account_home="$profile/primary-home"
+    kernel="$profile/bin/antigravity-1.5.30"
+    export AGY_CLI_DISABLE_AUTO_UPDATE=true
+    ;;
+  agy2)
+    account_home="$profile/home"
+    kernel=$(<"$profile/kernel-path")
+    ;;
+  *) exit 2 ;;
+esac
+[[ -d "$account_home/.gemini" && ! -L "$account_home" &&
+   ! -L "$account_home/.gemini" && ! -L "$account_home/.gemini/antigravity-cli" &&
+   ! "$profile/primary-home/.gemini" -ef "$profile/home/.gemini" ]] || exit 2
 
 run_isolated() {
   (
-    cd "$profile/home"
-    env HOME="$profile/home" GEMINI_HOME="$profile/home/.gemini" \
+    cd "$account_home"
+    env HOME="$account_home" GEMINI_HOME="$account_home/.gemini" \
       AGY_CLI_FORCE_FILE_TOKEN_STORAGE=true "$kernel" "$@"
   )
 }
@@ -18,15 +29,18 @@ run_isolated() {
 case "${1:-status}" in
   login)
     run_isolated login
-    "$profile/agy2" verify
+    if "$profile/agy1" status >/dev/null 2>&1 && "$profile/agy2" status >/dev/null 2>&1; then
+      "$profile/agy2" verify
+    else
+      print "다른 프로필에도 로그인한 뒤 verify를 실행하세요."
+    fi
     ;;
   verify)
-    primary=$(env -u AGY_CLI_FORCE_FILE_TOKEN_STORAGE -u GEMINI_HOME \
-      HOME="$original_home" "$kernel" login --status 2>&1) || {
+    primary=$("$profile/agy1" status 2>&1) || {
       print "기본 계정의 로그인 상태를 확인할 수 없습니다."
       exit 4
     }
-    second=$(run_isolated login --status 2>&1) || {
+    second=$("$profile/agy2" status 2>&1) || {
       print "agy 2 로그인이 필요합니다."
       exit 3
     }
