@@ -30,6 +30,8 @@ def check_version(binary):
 
 
 def main():
+    if os.name == "nt":
+        raise SystemExit("Windows uses the manual workflow in windows.md; do not run the macOS installer.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kernel", type=Path, required=True)
     parser.add_argument("--primary-kernel", type=Path, help="Antigravity 1.5.30 executable")
