@@ -1,13 +1,18 @@
 ---
 name: paseo-antigravity-usage
-description: Set up or repair separate Google Antigravity accounts and Usage reports in Paseo on macOS. Use for duplicate quotas, ACP authentication errors, or CLI version mismatches.
+description: Set up separate Google Antigravity accounts and Usage reports in Paseo on macOS, or configure and diagnose their Windows isolation paths. Use for duplicate quotas, ACP authentication errors, or CLI version mismatches.
 ---
 
 # Paseo에서 Antigravity 계정 두 개 사용하기
 
-macOS의 Paseo 0.20.3과 `paseo-agy-acp` 3.0.1을 기준으로 합니다. 내장 Antigravity와 `agy 2`에 각각 전용 인증 폴더를 할당합니다. 두 계정 모두 로그인, ACP, 사용량 조회에서 `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=true`를 사용합니다. 일반 터미널의 `agy` 로그인은 별도로 관리합니다.
+macOS의 Paseo 0.20.3과 `paseo-agy-acp` 3.0.1을 기준으로 합니다. Windows의 수동 구성 및 복구는 아래 Windows 절차를 따릅니다. 내장 Antigravity와 `agy 2`에 각각 전용 인증 폴더를 할당합니다. 두 계정 모두 로그인, ACP, 사용량 조회에서 `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=true`를 사용합니다. 일반 터미널의 `agy` 로그인은 별도로 관리합니다.
 
-## 설치 및 이전 버전 업데이트
+## 운영체제 확인
+
+- macOS: 아래 `install.py`와 zsh 보조 스크립트를 사용합니다.
+- Windows: 기존 `install.py`나 zsh 스크립트를 실행하지 않습니다. Windows 전용 [수동 구성 및 복구 절차](windows.md)와 읽기 전용 `scripts/check-windows-profile.ps1`을 사용합니다. Windows에서는 `HOME`, `USERPROFILE`, `GEMINI_HOME`을 함께 맞춰야 합니다.
+
+## macOS 설치 및 이전 버전 업데이트
 
 1. PATH에서 `paseo`와 `paseo-agy-acp`를 찾을 수 있는지 확인합니다. 두 번째 계정에는 기존 어댑터용 실행 파일을 사용합니다. 기존 설치의 경로는 `~/.paseo/agy2-skill/kernel-path`에서 확인합니다.
 2. 기본 계정에 사용할 macOS용 Antigravity **실행 파일** 1.5.30을 준비합니다. 디렉터리 이름과 실제 버전이 다를 수 있으므로 `--version`으로 확인합니다. Homebrew의 셸 래퍼를 지정하면 원본 경로가 바뀔 수 있습니다.
@@ -23,7 +28,7 @@ macOS의 Paseo 0.20.3과 `paseo-agy-acp` 3.0.1을 기준으로 합니다. 내장
 
 이전 배포본에서 업데이트하면 기존 `agy2` 스크립트를 백업하고 두 번째 계정의 프로필을 재사용합니다. 사용자 지정 명령이나 환경 변수와 충돌하거나 다른 플러그인이 함께 활성화될 수 있으면 설치가 중단됩니다. 중단 사유를 확인하고 기존 설정을 보존합니다.
 
-## 로그인 및 확인
+## macOS 로그인 및 확인
 
 사용자가 직접 터미널에서 각 프로필의 `status`를 확인하고 미로그인 계정에만 `login`을 실행합니다. 기본 프로필을 처음 분리할 때는 원래 기본 Google 계정으로 새로 로그인합니다.
 
